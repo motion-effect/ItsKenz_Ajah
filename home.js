@@ -1,9 +1,43 @@
-import {esc,getData} from "./public-data.js";
-const d=await getData();const p=d.profile||{};
-const name=p.name||"ItsKenz_Ajah";
+import {getData} from "./public-data.js";
+
+const data=await getData();
+const profile=data.profile||{};
+const name=profile.name||"ItsKenz_Ajah";
 document.querySelector("#creator-name").textContent=name;
-document.querySelector("#bio").textContent=p.bio||"Kreator digital • Minecraft creations • Eksperimen visual";
-if(p.avatar)document.querySelector("#avatar").src=p.avatar;
-if(p.banner){const cover=document.querySelector("#cover");cover.style.backgroundImage="linear-gradient(90deg,rgba(10,10,10,.15),rgba(10,10,10,.35)),url('"+String(p.banner).replace(/['"\\\\]/g,"")+"')";cover.classList.add("has-banner");}
-const items=(d.products||[]).filter(x=>x.published).slice(0,3);
-document.querySelector("#featured").innerHTML=items.length?items.map(x=>`<article class="product"><div class="product-img">${x.image?'<img src="'+esc(x.image)+'" alt="">':'<div class="placeholder-art">✦</div>'}</div><div class="product-body"><div class="product-meta"><span class="pill">${esc(x.category)}</span><span class="price">${x.type==="premium"?"PREMIUM":"GRATIS"}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p><div class="product-foot"><small>${esc(x.version||"Karya ItsKenz_Ajah")}</small><a class="btn small" href="downloads.html">Lihat karya ↗</a></div></div></article>`).join(""):'<div class="empty">Karya pilihan akan segera hadir. Cek halaman karya dan download untuk update berikutnya.</div>';
+document.querySelector("#bio").textContent=profile.bio||"Welcome to my web";
+if(profile.avatar)document.querySelector("#avatar").src=profile.avatar;
+if(profile.banner)document.querySelector("#banner-image").src=profile.banner;
+document.querySelector("#footer-year").textContent=new Date().getFullYear();
+
+const openButton=document.querySelector("#open-donate");
+const closeButton=document.querySelector("#close-donate");
+const sheet=document.querySelector("#donate-sheet");
+const backdrop=document.querySelector("#donate-backdrop");
+let previousFocus=null;
+function openDonate(){
+  previousFocus=document.activeElement;
+  backdrop.hidden=false;
+  requestAnimationFrame(()=>{
+    backdrop.classList.add("is-visible");
+    sheet.classList.add("is-open");
+    sheet.setAttribute("aria-hidden","false");
+    closeButton.focus();
+  });
+  document.body.classList.add("sheet-active");
+}
+function closeDonate(){
+  sheet.classList.remove("is-open");
+  sheet.setAttribute("aria-hidden","true");
+  backdrop.classList.remove("is-visible");
+  document.body.classList.remove("sheet-active");
+  window.setTimeout(()=>{backdrop.hidden=true;previousFocus?.focus();},280);
+}
+openButton.addEventListener("click",openDonate);
+closeButton.addEventListener("click",closeDonate);
+backdrop.addEventListener("click",closeDonate);
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&sheet.classList.contains("is-open"))closeDonate();
+});
+sheet.querySelectorAll(".donate-option").forEach(option=>{
+  option.addEventListener("click",()=>closeDonate());
+});
