@@ -1,0 +1,1 @@
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));async function getData(){try{const r=await fetch("./site-data.json",{cache:"no-store"});if(!r.ok)throw Error();return await r.json()}catch{return {profile:{name:"ItsKenz_Ajah",bio:"Welcome to my web",avatar:"assets/profile.svg"},products:[]}}}export {esc,getData};
